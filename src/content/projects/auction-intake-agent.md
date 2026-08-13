@@ -23,78 +23,63 @@ confidential:
 featured: false
 ---
 
-An auction house receiving a pallet of items has a bottleneck that is entirely
-human. Someone has to look at each item, work out what it is, write a title and
-a description that will make someone bid on it, decide what it is worth, and
-decide which other items it should be sold alongside.
+When a pallet of items arrives at an auction house, someone has to handle each
+item by hand: work out what it is, write a title and description, decide what it
+is worth, and decide which other items it should be sold with.
 
-That is slow, and most of it is the same judgement made repeatedly. So the
-pipeline started where the physical work ended: a clerk recorded what had
-arrived, and everything downstream was automated.
+That is slow, and most of it is the same judgement repeated. The pipeline
+started where the physical work ended. A clerk recorded what had arrived, and
+everything after that ran automatically.
 
 ## The chain
 
-A language model wrote the title and description from the recorded attributes,
-and produced a first-pass price. That item then went to the trained pricing
-model for the actual valuation, and finally into a bundling step that grouped it
-with similar items into a lot worth putting in front of bidders. LangChain held
-the sequence together over a tool server exposing each capability as something
-callable.
+A language model wrote the title and description from the recorded attributes
+and produced a first-pass price. The item then went to the trained pricing model
+for the actual valuation, and then to a bundling step that grouped it with
+similar items into a lot. LangChain held the sequence together over a tool
+server that exposed each capability as a callable tool.
 
-The lot bundling is the part that made the rest worth doing. Individually
-low-value items are not worth the handling cost of a separate listing, so the
-economics depend on grouping them well, and grouping them well depends on having
-a reliable value for each one first.
+Bundling was the point of the rest. A low-value item does not cover the handling
+cost of its own listing, so those items have to be grouped, and grouping them
+sensibly needs a reliable value for each one first.
 
-## Two kinds of pricing, and only one of them survived
+## Two kinds of pricing
 
-Both the language model and the trained model could produce a price, and they
-are not the same object.
+Both the language model and the trained model could produce a price.
 
-The language model produces a plausible number. It has read a great deal about
-what things cost, it will give you a figure for anything, and it has no way of
-telling you when it is guessing. The trained model produces a calibrated number,
-fitted to what this auction house's own items actually sold for, and it knows
-the difference between a familiar category and one it has barely seen.
+The language model gives a plausible number for anything, and it has no way of
+signalling when it is guessing. The trained model gives a number fitted to what
+this auction house's items actually sold for, and it can tell a familiar
+category from one it has barely seen.
 
-For copy, plausible is exactly what you want. For money, it is not. So the
-generated price was only ever a first pass and the trained model was the answer.
-
-That model is still running in production today. The agent around it is not.
+So the generated price was a first pass only, and the trained model produced the
+number that was used. That model is still in production. The agent around it is
+not.
 
 ## Why it was dropped
 
-Not because it broke. The client stopped using it, temporarily at first and then
-permanently, because the team preferred having full manual control of intake.
+The client stopped using it, first temporarily and then for good. Nothing broke.
+The team wanted manual control of intake and did not want those decisions made
+for them.
 
-I have thought about that more than about anything I built here. The pipeline
-took a set of decisions that belonged to experienced people and moved them
-somewhere those people could not see into or easily override. Each individual
-output was defensible. The arrangement was not, because it asked them to accept
-an outcome rather than to make a judgement faster.
-
-There is a version of the technical argument where they were wrong and it would
-have paid for itself. That version does not matter. Automation that its users
-switch off has failed, and the reason it failed is a design fact about the
-system rather than a preference on their side.
+The pipeline took decisions that experienced staff had been making and moved
+them into a process they could not see into or easily override. The individual
+outputs were fine. The arrangement asked staff to accept a result rather than
+letting them reach their own faster.
 
 ## What I would build instead
 
-The same components, with the authority the other way round.
+The same components, but as drafts rather than decisions.
 
-Every piece of that pipeline is genuinely useful as a draft. A receiving screen
-that opens pre-filled with a generated title, a generated description, a
-suggested price with the model's confidence attached, and a proposed lot to add
-it to, where every field is editable and nothing is committed until a person
-commits it, does almost all of the same work. It removes the typing and the
-recall, which is where the time actually goes, and it leaves the judgement with
-the people whose judgement it was.
+A receiving screen that opens pre-filled with a generated title and description,
+a suggested price with the model's confidence next to it, and a proposed lot to
+add the item to. Every field editable, nothing saved until a person saves it.
+That removes the typing and the recall, which is where the time goes, and leaves
+the decisions with the staff.
 
-It would also have produced the thing the fully automated version never did:
-a record of every correction a human made, which is training data for the next
-version and an honest measure of how good the outputs really were.
+It would also record every correction a person made, which is both training data
+for the next version and a measure of how accurate the outputs actually were.
 
-I would take the same view now on anything that replaces expert judgement rather
-than accelerating it. The pricing model survived precisely because it never
-tried to be the decision. It hands over a number and a confidence, and somebody
+The lesson I took from it is narrow: the pricing model is still running because
+it never made the decision. It returns a number and a confidence, and someone
 else decides.

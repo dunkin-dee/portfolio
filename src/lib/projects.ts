@@ -28,27 +28,26 @@ export function primaryHref(project: Project): string | undefined {
 }
 
 /**
- * The page reads in this order, and it is an argument: the discipline you lead
- * with is the one you want to be hired for. Each line is what the discipline
- * means here, in plain words — not a definition of the field.
+ * The page reads in this order: the discipline you lead with is the one you
+ * want to be hired for. Each line says what the discipline covers here, rather
+ * than defining the field.
  */
 const DISCIPLINES: { id: Discipline; name: string; define: string }[] = [
 	{
 		id: 'machine-learning',
 		name: 'Machine learning',
-		define:
-			'Training pipelines, evaluation you can actually trust, and getting a model served without surprises.',
+		define: 'Training pipelines, evaluation, and getting a model deployed and served.',
 	},
 	{
 		id: 'full-stack',
 		name: 'Full stack',
-		define: 'Product work end to end — schema, server, and the interface people actually click.',
+		define: 'Product work end to end: schema, server, and the interface people use.',
 	},
 	{
 		id: 'systems',
 		name: 'Systems and data',
 		define:
-			'The layer underneath: correctness under load, migrations that cannot lose anything, and tools that keep the rest honest.',
+			'The layer underneath: correctness under load, migrations that cannot lose data, and the deploy and sync machinery around them.',
 	},
 ];
 
