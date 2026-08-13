@@ -1,0 +1,166 @@
+---
+import { accessOf, primaryHref, type Project } from '../lib/projects';
+
+interface Props {
+	project: Project;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const access = accessOf(project);
+const href = primaryHref(project);
+
+/**
+ * "Go look" is the honest label: these are the things you can actually open.
+ * Absent links are simply absent — the confidential note below says why.
+ */
+const links = [
+	access.doc ? { label: 'Writeup', href: `/projects/${project.id}/`, external: false } : null,
+	data.liveUrl ? { label: 'Live', href: data.liveUrl, external: true } : null,
+	data.repoUrl ? { label: 'Source', href: data.repoUrl, external: true } : null,
+].filter((link) => link !== null);
+---
+
+<article class="record">
+	<div class="account">
+		<h3 class="title plate-tight">
+			{href ? <a class="title-link" href={href}>{data.title}</a> : data.title}
+		</h3>
+		<p class="summary">{data.summary}</p>
+		<p class="did">{data.did}</p>
+		{data.confidential && <p class="note">{data.confidential.note}</p>}
+	</div>
+
+	<dl class="spec">
+		<dt class="meta">Role</dt>
+		<dd>{data.role}</dd>
+
+		<dt class="meta">Year</dt>
+		<dd>{data.year}</dd>
+
+		<dt class="meta">Status</dt>
+		<dd class={data.status === 'live' ? 'live' : undefined}>{data.status}</dd>
+
+		<dt class="meta">Built with</dt>
+		<dd>{data.stack.join(', ')}</dd>
+
+		{
+			links.length > 0 && (
+				<>
+					<dt class="meta">Go look</dt>
+					<dd class="spec-links">
+						{links.map((link) => (
+							<a
+								class="quiet-link"
+								href={link.href}
+								target={link.external ? '_blank' : undefined}
+								rel="noopener"
+							>
+								{link.label}
+							</a>
+						))}
+					</dd>
+				</>
+			)
+		}
+	</dl>
+</article>
+
+<style>
+	.record {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 17rem;
+		gap: 1rem 2.5rem;
+		padding-block: 2.25rem;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.title {
+		font-size: var(--step-title);
+		margin: 0 0 0.5rem;
+	}
+
+	.title-link {
+		text-decoration: none;
+		border-bottom: 1px solid transparent;
+		transition: border-color 0.15s ease;
+	}
+
+	.title-link:hover {
+		border-bottom-color: var(--ink);
+	}
+
+	.summary {
+		max-width: 46ch;
+		margin-bottom: 0.85rem;
+	}
+
+	.did {
+		max-width: 52ch;
+		margin: 0;
+		color: var(--muted);
+		font-size: var(--step-small);
+		line-height: 1.7;
+	}
+
+	/* Why there is nothing to open. Stated, not badged. */
+	.note {
+		max-width: 52ch;
+		margin: 0.85rem 0 0;
+		padding-left: 0.9rem;
+		border-left: 1px solid var(--mark);
+		color: var(--faint);
+		font-size: var(--step-small);
+		line-height: 1.6;
+	}
+
+	/* Label left, value right, like the plate on a piece of equipment. */
+	.spec {
+		display: grid;
+		grid-template-columns: 5.25rem 1fr;
+		/* Without this the rows stretch to the height of the prose column,
+		   so every spec block would space itself differently. */
+		align-content: start;
+		gap: 0.4rem 0.75rem;
+		margin: 0.5rem 0 0;
+		font-family: var(--face-mono);
+		font-size: var(--step-spec);
+		line-height: 1.55;
+	}
+
+	.spec dt {
+		padding-top: 0.12rem;
+	}
+
+	.spec dd {
+		margin: 0;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* Running, and you can go use it. That is the one status worth marking. */
+	.spec .live {
+		color: var(--signal);
+	}
+
+	.spec-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.9rem;
+	}
+
+	.spec-links .quiet-link {
+		font-size: var(--step-spec);
+	}
+
+	@media (max-width: 46rem) {
+		.record {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+
+		.spec {
+			grid-template-columns: 7rem 1fr;
+		}
+	}
+</style>

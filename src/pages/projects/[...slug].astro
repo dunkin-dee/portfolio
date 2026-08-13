@@ -1,0 +1,198 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { accessOf, getProjects } from '../../lib/projects';
+import { site } from '../../site';
+
+export const getStaticPaths = (async () => {
+	const projects = await getProjects();
+	// Only entries with a written body get a page. A stub page is worse than no page.
+	return projects
+		.filter((project) => accessOf(project).doc)
+		.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+const { project } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+---
+
+<Base title={`${data.title} — ${site.name}`} description={data.summary}>
+	<main id="main">
+		<article>
+			<header class="head">
+				<div class="shell">
+					<a href="/" class="quiet-link back">← All work</a>
+
+					<h1 class="plate-tight title">{data.title}</h1>
+					<p class="summary">{data.summary}</p>
+
+					<dl class="spec">
+						<dt class="meta">Role</dt>
+						<dd>{data.role}</dd>
+
+						<dt class="meta">Year</dt>
+						<dd>{data.year}</dd>
+
+						<dt class="meta">Status</dt>
+						<dd class={data.status === 'live' ? 'live' : undefined}>{data.status}</dd>
+
+						<dt class="meta">Built with</dt>
+						<dd>{data.stack.join(', ')}</dd>
+
+						{
+							data.confidential && (
+								<>
+									<dt class="meta">Context</dt>
+									<dd>{data.confidential.context}</dd>
+								</>
+							)
+						}
+
+						{
+							(data.liveUrl || data.repoUrl) && (
+								<>
+									<dt class="meta">Go look</dt>
+									<dd class="spec-links">
+										{data.liveUrl && (
+											<a class="quiet-link" href={data.liveUrl} target="_blank" rel="noopener">
+												Live
+											</a>
+										)}
+										{data.repoUrl && (
+											<a class="quiet-link" href={data.repoUrl} target="_blank" rel="noopener">
+												Source
+											</a>
+										)}
+									</dd>
+								</>
+							)
+						}
+					</dl>
+
+					{
+						data.metrics && data.metrics.length > 0 && (
+							<ul class="metrics">
+								{data.metrics.map((metric) => (
+									<li class="metric">
+										<span class="metric-value">{metric.value}</span>
+										<span class="meta">{metric.label}</span>
+									</li>
+								))}
+							</ul>
+						)
+					}
+
+					{data.confidential && <p class="note">{data.confidential.note}</p>}
+				</div>
+			</header>
+
+			<div class="shell">
+				<div class="prose">
+					<Content />
+				</div>
+			</div>
+		</article>
+	</main>
+</Base>
+
+<style>
+	/* Full bleed, so it stays a hairline. The ink rule is reserved for the
+	   discipline plates on the homepage. */
+	.head {
+		padding-block: clamp(2.5rem, 7vh, 4rem) clamp(2rem, 6vh, 3rem);
+		border-bottom: 1px solid var(--rule);
+		margin-bottom: clamp(2.5rem, 7vh, 4rem);
+	}
+
+	.back {
+		display: inline-block;
+		margin-bottom: 3rem;
+	}
+
+	.title {
+		font-size: clamp(1.875rem, 5.5vw, 3rem);
+		margin-bottom: 1rem;
+	}
+
+	.summary {
+		font-size: var(--step-lead);
+		max-width: 44ch;
+		color: var(--muted);
+		margin-bottom: 2.5rem;
+	}
+
+	/* Same plate as the homepage record, laid out wide because there is room. */
+	.spec {
+		display: grid;
+		grid-template-columns: 5.25rem 1fr;
+		align-content: start;
+		gap: 0.4rem 0.75rem;
+		margin: 0 0 2.5rem;
+		max-width: 30rem;
+		font-family: var(--face-mono);
+		font-size: var(--step-spec);
+		line-height: 1.55;
+	}
+
+	.spec dt {
+		padding-top: 0.12rem;
+	}
+
+	.spec dd {
+		margin: 0;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* Running, and you can go use it. That is the one status worth marking. */
+	.spec .live {
+		color: var(--signal);
+	}
+
+	.spec-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.9rem;
+	}
+
+	.spec-links .quiet-link {
+		font-size: var(--step-spec);
+	}
+
+	.metrics {
+		list-style: none;
+		margin: 0 0 2rem;
+		padding: 1.5rem 0 0;
+		border-top: 1px solid var(--rule);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2.5rem;
+	}
+
+	.metric {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+
+	/* The figures are the one place numbers get to be large. */
+	.metric-value {
+		font-family: var(--face-display);
+		font-size: 1.5rem;
+		line-height: 1;
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.note {
+		max-width: 52ch;
+		margin: 0;
+		padding-left: 0.9rem;
+		border-left: 1px solid var(--mark);
+		color: var(--faint);
+		font-size: var(--step-small);
+		line-height: 1.6;
+	}
+</style>

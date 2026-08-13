@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .ink { stroke: #131e29; }
+    .signal { fill: #cc2f26; }
+    @media (prefers-color-scheme: dark) {
+      .ink { stroke: #e3eaf1; }
+      .signal { fill: #ff6a5c; }
+    }
+  </style>
+  <g class="ink" fill="none" stroke-width="2.5" stroke-linecap="square">
+    <path d="M12 5H6v22h6" />
+    <path d="M20 5h6v22h-6" />
+  </g>
+  <circle class="signal" cx="16" cy="16" r="3" />
+</svg>

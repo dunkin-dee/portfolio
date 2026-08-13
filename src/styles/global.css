@@ -1,0 +1,334 @@
+/* ============================================================
+   Tokens
+   Ground is a warmed-down white — off enough to take the glare
+   out of a full screen of it, not so far off that it reads as
+   cream. Ink is a warm near-black so it looks like ink rather
+   than pixels. There is no accent: hierarchy comes from size,
+   from the weight of the grey, and from two rule strengths.
+
+   --signal is the one exception, held in reserve. Bichrome
+   typewriter ribbons were black and red, and red marked what
+   mattered. Use it that way or not at all.
+   ============================================================ */
+
+:root {
+	--ground: #fbfaf8;
+	--paper: #f4f2ee;
+	--ink: #14120f;
+	--muted: #5f5a52;
+	--faint: #97918a;
+	--rule: #e2ded6;
+	--rule-strong: var(--ink);
+	--signal: #a8321f;
+
+	/* What the small marks use. Grey by default; point it at --signal
+	   to turn the ribbon on everywhere at once. */
+	--mark: var(--faint);
+
+	--shell: 60rem;
+	--gutter: clamp(1.5rem, 6vw, 5rem);
+
+	/* Cutive is a typewriter face and stays on headings. Plex carries
+	   everything a reader actually reads. */
+	--face-display: var(--font-display), 'Courier New', monospace;
+	--face-body: var(--font-body), 'Helvetica Neue', Arial, sans-serif;
+	--face-mono: var(--font-mono), ui-monospace, Menlo, Consolas, monospace;
+
+	--step-micro: 0.6875rem;
+	--step-spec: 0.75rem;
+	--step-small: 0.8125rem;
+	--step-body: 1rem;
+	--step-lead: 1.0625rem;
+	--step-title: 1.3125rem;
+	--step-h2: clamp(1.5rem, 4.2vw, 2.375rem);
+	--step-h1: clamp(2rem, 7vw, 3.75rem);
+
+	/* The brief is a white page. There is no dark counterpart on purpose. */
+	color-scheme: light;
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--ground);
+	color: var(--ink);
+	font-family: var(--face-body);
+	font-size: var(--step-body);
+	line-height: 1.6;
+	font-synthesis-weight: none;
+	-webkit-font-smoothing: antialiased;
+}
+
+p {
+	margin: 0 0 1em;
+	text-wrap: pretty;
+}
+
+a {
+	color: inherit;
+	text-decoration-color: var(--rule);
+	text-underline-offset: 0.18em;
+	text-decoration-thickness: 1px;
+}
+
+a:hover {
+	text-decoration-color: var(--ink);
+}
+
+:focus-visible {
+	outline: 1.5px solid var(--ink);
+	outline-offset: 3px;
+	border-radius: 1px;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+}
+
+hr {
+	border: 0;
+	border-top: 1px solid var(--rule);
+	margin: 0;
+}
+
+/* ============================================================
+   The plate — every structural heading.
+
+   Cutive Mono, letterspaced, and struck: a half-pixel second
+   impression under the glyph, the way a key hits paper twice.
+   This is the one place the design spends anything, so nothing
+   else on the page gets a shadow.
+   ============================================================ */
+
+h1,
+h2,
+h3 {
+	font-family: var(--face-display);
+	font-weight: 400;
+	line-height: 1.05;
+	margin: 0;
+	text-wrap: balance;
+}
+
+.plate {
+	text-transform: uppercase;
+	letter-spacing: 0.075em;
+	text-shadow: 0.6px 0.7px 0 rgba(20, 18, 15, 0.22);
+}
+
+/* Cutive's advance width is wide. Without negative tracking a project
+   name at title size reads as scattered letters rather than a word. */
+.plate-tight {
+	letter-spacing: -0.035em;
+	text-shadow: 0.5px 0.5px 0 rgba(20, 18, 15, 0.18);
+}
+
+/* ============================================================
+   Shell + shared type roles
+   ============================================================ */
+
+.shell {
+	width: 100%;
+	max-width: var(--shell);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+/* Monospace metadata: spec labels, counts, footer. */
+.meta {
+	font-family: var(--face-mono);
+	font-size: var(--step-micro);
+	font-weight: 400;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--faint);
+}
+
+/* A link that reads as a plain word with a rule under it. */
+.quiet-link {
+	font-family: var(--face-mono);
+	font-size: var(--step-small);
+	text-decoration: none;
+	border-bottom: 1px solid var(--rule);
+	padding-bottom: 2px;
+	transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+/* The ribbon, on interaction. Red appears where you can act, and nowhere
+   you cannot — which is the same rule as everywhere else it is used. */
+.quiet-link:hover {
+	color: var(--signal);
+	border-color: var(--signal);
+}
+
+.skip-link {
+	position: absolute;
+	left: -9999px;
+	top: 0;
+	background: var(--ink);
+	color: var(--ground);
+	padding: 0.6rem 1rem;
+	font-family: var(--face-mono);
+	font-size: var(--step-small);
+	z-index: 10;
+}
+
+.skip-link:focus {
+	left: 0;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ============================================================
+   Prose — the writeups are the substance, so they get real
+   measure. Body face, not the typewriter: a long read set in
+   Cutive would be a costume.
+   ============================================================ */
+
+/* The column is wide enough for a code block or a table to breathe. Running
+   text does not use all of it — see the measure rule below. */
+.prose {
+	max-width: 52rem;
+	font-size: var(--step-lead);
+	line-height: 1.7;
+	color: var(--muted);
+}
+
+/* Prose keeps a readable measure while pre, table and figure take the full
+   column. Setting one width for both would either cramp the tables or run
+   the sentences past the point where the eye finds the next line. */
+.prose > p,
+.prose > ul,
+.prose > ol,
+.prose > blockquote,
+.prose > h2,
+.prose > h3 {
+	max-width: 42rem;
+}
+
+.prose > h2 {
+	font-size: 1.375rem;
+	color: var(--ink);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	text-shadow: 0.5px 0.5px 0 rgba(20, 18, 15, 0.18);
+	margin: 3rem 0 1rem;
+}
+
+/* A struck ribbon mark where a section starts. In a long read the section
+   boundary is the structure, so this marks it rather than decorating it. */
+.prose > h2::before {
+	content: '';
+	display: block;
+	width: 1.75rem;
+	height: 2px;
+	margin-bottom: 0.95rem;
+	background: var(--signal);
+}
+
+.prose > h3 {
+	font-size: 1.0625rem;
+	color: var(--ink);
+	letter-spacing: -0.02em;
+	margin: 2.25rem 0 0.6rem;
+}
+
+.prose strong {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+.prose > ul,
+.prose > ol {
+	margin: 0 0 1em;
+	padding-left: 1.2em;
+}
+
+.prose li {
+	margin-bottom: 0.4em;
+}
+
+.prose > blockquote {
+	margin: 1.75rem 0;
+	padding-left: 1.25rem;
+	border-left: 1px solid var(--ink);
+	color: var(--faint);
+}
+
+.prose code {
+	font-family: var(--face-mono);
+	font-size: 0.82em;
+	background: var(--paper);
+	padding: 0.15em 0.4em;
+}
+
+.prose > pre {
+	background: var(--paper);
+	padding: 1rem 1.15rem;
+	overflow-x: auto;
+	font-size: var(--step-small);
+	line-height: 1.55;
+}
+
+.prose > pre code {
+	background: none;
+	padding: 0;
+	font-size: inherit;
+}
+
+.prose > table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--step-small);
+	margin-bottom: 1.5rem;
+}
+
+.prose th,
+.prose td {
+	text-align: left;
+	padding: 0.5rem 0.75rem 0.5rem 0;
+	border-bottom: 1px solid var(--rule);
+}
+
+.prose th {
+	font-family: var(--face-mono);
+	font-size: var(--step-micro);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--faint);
+	font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

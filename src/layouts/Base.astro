@@ -1,0 +1,94 @@
+---
+import { Font } from 'astro:assets';
+import { site } from '../site';
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta name="twitter:card" content="summary_large_image" />
+
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<meta name="generator" content={Astro.generator} />
+
+		<Font cssVariable="--font-display" preload />
+		<Font cssVariable="--font-body" preload />
+		<Font cssVariable="--font-mono" />
+	</head>
+
+	<body>
+		<a class="skip-link" href="#main">Skip to content</a>
+		<slot />
+
+		<footer class="foot">
+			<div class="shell foot-inner">
+				<span class="meta">{site.name} — {year}</span>
+				<nav class="foot-links" aria-label="Elsewhere">
+					<a href={`mailto:${site.email}`} class="meta foot-link">Email</a>
+					{
+						site.links.map((link) => (
+							<a href={link.href} class="meta foot-link" target="_blank" rel="me noopener">
+								{link.label}
+							</a>
+						))
+					}
+					<span class="meta">{site.location}</span>
+				</nav>
+			</div>
+		</footer>
+	</body>
+</html>
+
+<style>
+	.foot {
+		border-top: 1px solid var(--rule);
+		margin-top: 2rem;
+		padding-block: 1.5rem 4rem;
+	}
+
+	.foot-inner {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem 2rem;
+		justify-content: space-between;
+		align-items: baseline;
+	}
+
+	.foot-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+	}
+
+	.foot-link {
+		text-decoration: none;
+		border-bottom: 1px solid transparent;
+		padding-bottom: 2px;
+		transition: color 0.15s ease, border-color 0.15s ease;
+	}
+
+	.foot-link:hover {
+		color: var(--ink);
+		border-color: var(--rule);
+	}
+</style>

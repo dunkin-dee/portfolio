@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import Record from '../components/Record.astro';
+import { getDisciplineGroups } from '../lib/projects';
+import { site } from '../site';
+
+const groups = await getDisciplineGroups();
+---
+
+<Base title={`${site.name} — ${site.role}`} description={site.blurb}>
+	<header class="masthead">
+		<div class="shell">
+			<h1 class="plate name">{site.name}</h1>
+			<p class="blurb">{site.blurb}</p>
+			<nav class="contact" aria-label="Contact">
+				<a href={`mailto:${site.email}`} class="quiet-link">{site.email}</a>
+				{
+					site.links.map((link) => (
+						<a href={link.href} class="quiet-link" target="_blank" rel="me noopener">
+							{link.label}
+						</a>
+					))
+				}
+			</nav>
+		</div>
+	</header>
+
+	<main id="main">
+		{
+			groups.map((group) => (
+				<section class="discipline shell" aria-labelledby={group.id}>
+					<div class="plate-row">
+						<h2 class="plate" id={group.id}>
+							{group.name}
+						</h2>
+						{/* The count is the one number here, so it stays a number. */}
+						<p class="meta count">
+							{group.projects.length} {group.projects.length === 1 ? 'project' : 'projects'}
+						</p>
+					</div>
+					<p class="define">{group.define}</p>
+
+					{group.projects.map((project) => (
+						<Record project={project} />
+					))}
+				</section>
+			))
+		}
+	</main>
+</Base>
+
+<style>
+	.masthead {
+		padding-block: clamp(4rem, 12vh, 8rem) clamp(3.5rem, 9vh, 6rem);
+		animation: settle 0.5s ease-out both;
+	}
+
+	.name {
+		font-size: var(--step-h1);
+		margin-bottom: 2rem;
+	}
+
+	.blurb {
+		max-width: 38ch;
+		font-size: var(--step-lead);
+		color: var(--muted);
+		margin-bottom: 2.25rem;
+	}
+
+	.contact {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 2rem;
+	}
+
+	.discipline {
+		margin-bottom: clamp(4.5rem, 11vh, 8rem);
+	}
+
+	.plate-row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1.5rem;
+		padding-bottom: 0.9rem;
+		border-bottom: 1px solid var(--rule-strong);
+	}
+
+	.plate-row .plate {
+		font-size: var(--step-h2);
+	}
+
+	.count {
+		margin: 0;
+		color: var(--mark);
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.14em;
+	}
+
+	.define {
+		max-width: 52ch;
+		margin: 1.25rem 0 0.5rem;
+		color: var(--muted);
+		font-size: var(--step-small);
+	}
+
+	/* The last record in a section is closed by the section break itself. */
+	.discipline :global(.record:last-of-type) {
+		border-bottom: 0;
+	}
+
+	@keyframes settle {
+		from {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+	}
+</style>
